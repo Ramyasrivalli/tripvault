@@ -15,6 +15,9 @@
 .suggestion-option strong{color:var(--purple);font-size:10px;letter-spacing:.5px}
 .suggestion-empty{padding:13px;color:var(--muted);font-size:10px}
 .field-error{display:block;margin:-9px 0 12px;color:#c94e5b;font-size:10px;font-weight:500}
+.location-error{display:block;margin-top:6px;padding:5px 8px;border:1px solid #f1d9dc;border-radius:6px;background:#fff8f8;color:#bd5b63;font-size:10px;font-weight:500;line-height:1.35}
+.form-card input.invalid-field,.form-card textarea.invalid-field,.form-card select.invalid-field,.form-card .date-input.invalid-field{border-color:#e2a2a7;background:#fffafa;box-shadow:none}
+.form-card input.invalid-field:focus,.form-card textarea.invalid-field:focus,.form-card select.invalid-field:focus,.form-card .date-input.invalid-field:focus{border-color:#d9828a;box-shadow:0 0 0 3px #fff0f1}
 .date-input{display:flex;width:100%;align-items:center;justify-content:space-between;margin:0;padding:11px 12px;border:1px solid #e5e6ee;border-radius:7px;background:#fff;color:#30354a;text-align:left;font-size:11px;cursor:pointer}
 .date-input:focus{outline:0;border-color:#a49cf0;box-shadow:0 0 0 3px #f2f0ff}
 .date-input.placeholder{color:#999db0}

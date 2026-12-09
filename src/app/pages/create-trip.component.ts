@@ -59,11 +59,14 @@ const LOCATIONS: LocationOption[] = [
         <div><b>Trip details</b><small>Tell us a little about your journey.</small></div>
       </div>
       <label>Trip name <em>*</em>
-        <input formControlName="tripName" placeholder="e.g. Summer in Europe" maxlength="60">
+        <input formControlName="tripName" placeholder="e.g. Summer in Europe" maxlength="60"
+          [class.invalid-field]="showTripNameError()"
+          [attr.aria-invalid]="showTripNameError()"
+          [attr.aria-describedby]="showTripNameError() ? 'trip-name-error' : null">
+        @if (showTripNameError()) {
+          <small id="trip-name-error" class="location-error" role="alert">{{ tripNameError() }}</small>
+        }
       </label>
-      @if (form.controls.tripName.touched && !form.controls.tripName.value.trim()) {
-        <small class="field-error">Enter a name for your trip.</small>
-      }
 
       <div class="field-grid">
         <label>Origin <em>*</em>
@@ -71,8 +74,14 @@ const LOCATIONS: LocationOption[] = [
             <input formControlName="origin" placeholder="Search a city or airport code"
               autocomplete="off" role="combobox" aria-autocomplete="list"
               [attr.aria-expanded]="activeLocationField === 'origin' && locationOptions.length > 0"
+              [class.invalid-field]="showLocationError('origin')"
+              [attr.aria-invalid]="showLocationError('origin')"
+              [attr.aria-describedby]="showLocationError('origin') ? 'origin-location-error' : null"
               (focus)="openLocation('origin')" (input)="onLocationInput('origin')"
               (keydown)="handleLocationKeydown($event, 'origin')">
+            @if (showLocationError('origin')) {
+              <small id="origin-location-error" class="location-error" role="alert">Please select your departure city.</small>
+            }
             @if (activeLocationField === 'origin') {
               <div class="suggestion-list" role="listbox">
                 @for (option of locationOptions; track option.code; let i = $index) {
@@ -95,8 +104,14 @@ const LOCATIONS: LocationOption[] = [
             <input formControlName="destination" placeholder="Search a city or airport code"
               autocomplete="off" role="combobox" aria-autocomplete="list"
               [attr.aria-expanded]="activeLocationField === 'destination' && locationOptions.length > 0"
+              [class.invalid-field]="showLocationError('destination')"
+              [attr.aria-invalid]="showLocationError('destination')"
+              [attr.aria-describedby]="showLocationError('destination') ? 'destination-location-error' : null"
               (focus)="openLocation('destination')" (input)="onLocationInput('destination')"
               (keydown)="handleLocationKeydown($event, 'destination')">
+            @if (showLocationError('destination')) {
+              <small id="destination-location-error" class="location-error" role="alert">Please select your destination city.</small>
+            }
             @if (activeLocationField === 'destination') {
               <div class="suggestion-list" role="listbox">
                 @for (option of locationOptions; track option.code; let i = $index) {
@@ -115,10 +130,6 @@ const LOCATIONS: LocationOption[] = [
           </div>
         </label>
       </div>
-      @if ((form.controls.origin.touched && !selectedOrigin) ||
-           (form.controls.destination.touched && !selectedDestination)) {
-        <small class="field-error">Choose both locations from the suggestions.</small>
-      }
       @if (selectedOrigin && selectedDestination && selectedOrigin.code === selectedDestination.code) {
         <small class="field-error">Origin and destination must be different locations.</small>
       }
@@ -127,37 +138,43 @@ const LOCATIONS: LocationOption[] = [
         <label>Start date <em>*</em>
           <div class="calendar-wrap">
             <button type="button" class="date-input" [class.placeholder]="!form.controls.startDate.value"
+              [class.invalid-field]="showDateError('startDate')"
+              [attr.aria-invalid]="showDateError('startDate')"
+              [attr.aria-describedby]="showDateError('startDate') ? 'start-date-error' : null"
               [attr.aria-expanded]="openDateField === 'startDate'"
-              (click)="openCalendar('startDate')">
+              (click)="openCalendar('startDate')" (blur)="form.controls.startDate.markAsTouched()">
               {{ form.controls.startDate.value ? formatDate(form.controls.startDate.value) : 'Select a future date' }}
               <span aria-hidden="true">▦</span>
             </button>
             @if (openDateField === 'startDate') { <ng-container [ngTemplateOutlet]="calendar"></ng-container> }
           </div>
+          @if (showDateError('startDate')) {
+            <small id="start-date-error" class="location-error" role="alert">{{ dateFieldError('startDate') }}</small>
+          }
         </label>
         <label>End date <em>*</em>
           <div class="calendar-wrap">
             <button type="button" class="date-input" [class.placeholder]="!form.controls.endDate.value"
               [disabled]="!form.controls.startDate.value"
+              [class.invalid-field]="showDateError('endDate')"
+              [attr.aria-invalid]="showDateError('endDate')"
+              [attr.aria-describedby]="showDateError('endDate') ? 'end-date-error' : null"
               [attr.aria-expanded]="openDateField === 'endDate'"
-              (click)="openCalendar('endDate')">
+              (click)="openCalendar('endDate')" (blur)="form.controls.endDate.markAsTouched()">
               {{ form.controls.endDate.value ? formatDate(form.controls.endDate.value) : 'Select after start date' }}
               <span aria-hidden="true">▦</span>
             </button>
             @if (openDateField === 'endDate') { <ng-container [ngTemplateOutlet]="calendar"></ng-container> }
           </div>
+          @if (showDateError('endDate')) {
+            <small id="end-date-error" class="location-error" role="alert">{{ dateFieldError('endDate') }}</small>
+          }
         </label>
       </div>
-      @if ((form.controls.startDate.touched && !form.controls.startDate.value) ||
-           (form.controls.endDate.touched && !form.controls.endDate.value)) {
-        <small class="field-error">Select both trip dates from the calendar.</small>
-      }
-      @if (dateNotice) { <small class="field-error">{{ dateNotice }}</small> }
 
       <label>Description <span class="optional">OPTIONAL</span>
         <textarea rows="4" formControlName="description" placeholder="What are you looking forward to?"></textarea>
       </label>
-      @if (error) { <p class="error-text" role="alert">{{ error }}</p> }
       <div class="form-footer">
         <a class="btn btn-outline" routerLink="/trips">Cancel</a>
         <button class="btn btn-primary" type="submit">{{ editId ? 'Save changes' : 'Create trip' }} <span>→</span></button>
@@ -197,10 +214,9 @@ export class CreateTripComponent {
 
   readonly weekdays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
   editId: string | null = null;
-  error = '';
-  dateNotice = '';
   activeLocationField: LocationField | null = null;
   activeSuggestionIndex = 0;
+  submitted = false;
   selectedOrigin: LocationOption | null = null;
   selectedDestination: LocationOption | null = null;
   openDateField: DateField | null = null;
@@ -271,6 +287,43 @@ export class CreateTripComponent {
   openLocation(field: LocationField): void {
     this.activeLocationField = field;
     this.activeSuggestionIndex = 0;
+  }
+
+  showLocationError(field: LocationField): boolean {
+    const selected = field === 'origin' ? this.selectedOrigin : this.selectedDestination;
+    return !selected && (this.submitted || this.form.controls[field].touched);
+  }
+
+  tripNameError(): string {
+    const control = this.form.controls.tripName;
+    if (!control.value.trim()) return 'Please enter your trip name.';
+    if (control.hasError('maxlength')) return 'Trip name must be 60 characters or fewer.';
+    return '';
+  }
+
+  showTripNameError(): boolean {
+    return Boolean(this.tripNameError()) &&
+      (this.submitted || this.form.controls.tripName.touched);
+  }
+
+  dateFieldError(field: DateField): string {
+    const value = this.form.controls[field].value;
+    if (!value) {
+      return field === 'startDate' ? 'Please select a start date.' : 'Please select an end date.';
+    }
+    if (value <= this.todayKey) {
+      return field === 'startDate' ? 'Start date must be in the future.' : 'End date must be in the future.';
+    }
+    if (field === 'endDate' && this.form.controls.startDate.value &&
+        value <= this.form.controls.startDate.value) {
+      return 'End date must be later than start date.';
+    }
+    return '';
+  }
+
+  showDateError(field: DateField): boolean {
+    return Boolean(this.dateFieldError(field)) &&
+      (this.submitted || this.form.controls[field].touched);
   }
 
   onLocationInput(field: LocationField): void {
@@ -347,12 +400,10 @@ export class CreateTripComponent {
       if (oldEnd && oldEnd <= nextStart) {
         this.form.controls.endDate.setValue('');
         this.form.controls.endDate.markAsTouched();
-        this.dateNotice = 'Your end date is no longer after the new start date. Please select it again.';
       }
     } else {
       this.form.controls.endDate.setValue(this.dateKey(date));
       this.form.controls.endDate.markAsTouched();
-      this.dateNotice = '';
     }
     this.openDateField = null;
   }
@@ -384,33 +435,14 @@ export class CreateTripComponent {
   }
 
   save(): void {
-    this.error = '';
+    this.submitted = true;
     this.form.markAllAsTouched();
-    if (this.form.invalid) {
-      this.error = 'Please complete all required fields.';
-      return;
-    }
-    if (!this.form.controls.tripName.value.trim()) {
-      this.error = 'Enter a name for your trip.';
-      return;
-    }
-    if (!this.selectedOrigin || !this.selectedDestination) {
-      this.error = 'Select both origin and destination from the location suggestions.';
-      return;
-    }
+    if (this.tripNameError() || !this.selectedOrigin || !this.selectedDestination ||
+        this.dateFieldError('startDate') || this.dateFieldError('endDate') || this.form.invalid) return;
     if (this.selectedOrigin.code === this.selectedDestination.code) {
-      this.error = 'Origin and destination must be different locations.';
       return;
     }
     const value = this.form.getRawValue();
-    if (value.startDate <= this.todayKey) {
-      this.error = 'Start date must be a future date.';
-      return;
-    }
-    if (value.endDate <= this.todayKey || value.endDate <= value.startDate) {
-      this.error = 'End date must be a future date later than the start date.';
-      return;
-    }
     const trip = {
       tripName: value.tripName.trim(),
       origin: this.selectedOrigin.label,

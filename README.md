@@ -1,35 +1,45 @@
 # TripVault
 
-Desktop-first Angular frontend for organizing trips, travel documents and itinerary details.
+TripVault is an Angular app for planning trips and keeping itinerary details and travel documents together.
+
+## Technologies
+
+- Angular 20 (`^20.0.0`)
+- TypeScript 5.8
+- RxJS 7.8
+- Browser LocalStorage for trip and document data
+
+## Features
+
+- Create, edit, search, and delete trips
+- City and airport-code autocomplete for trip origins and destinations
+- Calendar date selection with future-date and trip-date validation
+- Dashboard counts and trip filters for all, upcoming, and completed trips
+- Trip itinerary pages with PDF uploads and booking detail review
+
+## Project structure
+
+```text
+src/
+  app/
+    pages/       Dashboard, trips, trip form, itinerary, and review pages
+    app.routes.ts
+    models.ts
+    trip.service.ts
+  styles.css
+```
 
 ## Run locally
 
-1. Extract this ZIP.
-2. Open the extracted `tripvault-angular` folder in VS Code.
-3. Open Terminal → New Terminal.
-4. Run:
+Requirements: Node.js and npm.
 
 ```bash
 npm install
 npm start
 ```
 
-5. Open `http://localhost:4200` if it does not open automatically.
+Open [http://localhost:4200](http://localhost:4200). To create a production build:
 
-## Included
-
-- Home dashboard and My Trips pages
-- Create, edit, delete and search trips
-- Trip-specific document list
-- PDF upload validation (PDF only, 10 MB maximum)
-- PDF preview using the browser PDF viewer
-- Booking detail review form
-- LocalStorage demo persistence
-- Angular Router navigation
-
-## Notes
-
-- This is frontend-only. No backend, database, account login or cloud sync is included.
-- Uploaded PDFs and trip data are stored in browser LocalStorage for this demo. Avoid uploading sensitive travel documents to a shared/public computer.
-- Booking details are entered manually. OCR / AI extraction for scanned PDFs is not implemented.
-- The UI is desktop-first and is not a finished mobile layout.
+```bash
+npm run build
+```
