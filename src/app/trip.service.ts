@@ -3,8 +3,35 @@ import { Trip, TravelDocument } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class TripService {
-  trips = signal<Trip[]>(this.read<Trip[]>('tv-trips', []));
+  trips = signal<Trip[]>(this.readTrips());
   documents = signal<TravelDocument[]>(this.read<TravelDocument[]>('tv-documents', []));
+
+  private readTrips(): Trip[] {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem('tv-trips') || '[]');
+      if (!Array.isArray(saved)) return [];
+      return saved.filter((item): item is Record<string, unknown> =>
+        typeof item === 'object' && item !== null
+      ).flatMap(item => {
+        const destination = typeof item['destination'] === 'string' ? item['destination'] : '';
+        const id = typeof item['id'] === 'string' ? item['id'] : '';
+        if (!id || !destination) return [];
+        return [{
+          id,
+          tripName: typeof item['tripName'] === 'string' ? item['tripName'] :
+            typeof item['name'] === 'string' ? item['name'] : '',
+          origin: typeof item['origin'] === 'string' ? item['origin'] : '',
+          destination,
+          startDate: typeof item['startDate'] === 'string' ? item['startDate'] : '',
+          endDate: typeof item['endDate'] === 'string' ? item['endDate'] : '',
+          description: typeof item['description'] === 'string' ? item['description'] : '',
+          createdAt: typeof item['createdAt'] === 'string' ? item['createdAt'] : ''
+        }];
+      });
+    } catch {
+      return [];
+    }
+  }
 
   private read<T>(key: string, fallback: T): T {
     try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; }

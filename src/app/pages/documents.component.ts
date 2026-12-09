@@ -1,13 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { DatePipe } from '@angular/common';
 import { TripService } from '../trip.service';
+import { formatTripDate } from '../models';
 
 @Component({
-  standalone: true, imports: [RouterLink, DatePipe],
+  standalone: true, imports: [RouterLink],
   template: `<section class="page"><a class="back-link" routerLink="/trips">← Back to My Trips</a>
     @if (trip) {
-      <div class="page-heading"><div><div class="eyebrow">YOUR ITINERARY</div><h1>{{ trip.name }}</h1><p class="muted">⌖ {{ trip.destination }} <span class="dot-sep">•</span> {{ trip.startDate | date:'MMM d' }} — {{ trip.endDate | date:'MMM d, y' }}</p></div><button class="btn btn-primary" (click)="picker.click()">＋ Upload document</button></div>
+      <div class="page-heading"><div><div class="eyebrow">YOUR ITINERARY</div><h1>{{ trip.tripName }}</h1><p class="muted">⌖ {{ trip.origin || 'Origin not set' }} → {{ trip.destination }} <span class="dot-sep">•</span> {{ formatDate(trip.startDate) }} — {{ formatDate(trip.endDate) }}</p></div><button class="btn btn-primary" (click)="picker.click()">＋ Upload document</button></div>
       <input #picker type="file" accept="application/pdf,.pdf" hidden (change)="upload($event)">
       <div class="upload-panel"><div class="upload-symbol">↑</div><h3>Add your travel documents</h3><p>Upload flight tickets, hotel confirmations and other PDF bookings.</p><button class="btn btn-outline" (click)="picker.click()">Browse PDF files</button><small>PDF only · Maximum file size 10 MB</small></div>
       <div class="section-head compact"><div><div class="eyebrow">TRIP DOCUMENTS</div><h2>Bookings & documents</h2></div><span class="result-count">{{ docs.length }} items</span></div>
@@ -18,6 +18,7 @@ import { TripService } from '../trip.service';
 })
 export class DocumentsComponent {
   private route=inject(ActivatedRoute); service=inject(TripService);
+  formatDate = formatTripDate;
   trip=this.service.getTrip(this.route.snapshot.paramMap.get('tripId')||'');
   get docs(){return this.trip?this.service.getTripDocuments(this.trip.id):[];}
   upload(event:Event){
