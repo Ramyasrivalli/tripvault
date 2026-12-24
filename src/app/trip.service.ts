@@ -5,7 +5,7 @@ import { Trip, TravelDocument } from './models';
 export class TripService {
   trips = signal<Trip[]>(this.readTrips());
   documents = signal<TravelDocument[]>(this.read<TravelDocument[]>('tv-documents', []));
-
+  private fileData = new Map<string, string>();
   private readTrips(): Trip[] {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem('tv-trips') || '[]');
@@ -37,10 +37,19 @@ export class TripService {
     try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; }
     catch { return fallback; }
   }
-  private persist(): void {
-    localStorage.setItem('tv-trips', JSON.stringify(this.trips()));
-    localStorage.setItem('tv-documents', JSON.stringify(this.documents()));
-  }
+private persist(): void {
+  localStorage.setItem('tv-trips', JSON.stringify(this.trips()));
+
+  const documentsWithoutFiles = this.documents().map(doc => ({
+    ...doc,
+    dataUrl: ''
+  }));
+
+  localStorage.setItem(
+    'tv-documents',
+    JSON.stringify(documentsWithoutFiles)
+  );
+}
   addTrip(data: Omit<Trip, 'id' | 'createdAt'>): Trip {
     const trip: Trip = { ...data, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
     this.trips.update(items => [trip, ...items]); this.persist(); return trip;
@@ -54,12 +63,49 @@ export class TripService {
   }
   getTrip(id: string): Trip | undefined { return this.trips().find(t => t.id === id); }
   addDocument(doc: TravelDocument): void {
-    this.documents.update(items => [doc, ...items]); this.persist();
-  }
-  updateDocument(id: string, patch: Partial<TravelDocument>): void {
-    this.documents.update(items => items.map(d => d.id === id ? { ...d, ...patch } : d)); this.persist();
-  }
+  this.fileData.set(doc.id, doc.dataUrl);
+
+  const documentWithoutFile = {
+    ...doc,
+    dataUrl: ''
+  };
+
+  this.documents.update(items => [
+    documentWithoutFile,
+    ...items
+  ]);
+
+  this.persist();
+}
+  updateDocument(
+  id: string,
+  patch: Partial<TravelDocument>
+): void {
+  this.documents.update(items =>
+    items.map(d =>
+      d.id === id
+        ? { ...d, ...patch }
+        : d
+    )
+  );
+
+  this.persist();
+}
+deleteDocument(id: string): void {
+  this.documents.update(items =>
+    items.filter(d => d.id !== id)
+  );
+
+  this.fileData.delete(id);
+
+  this.persist();
+}
   getTripDocuments(tripId: string): TravelDocument[] {
-    return this.documents().filter(d => d.tripId === tripId);
-  }
+  return this.documents()
+    .filter(d => d.tripId === tripId)
+    .map(doc => ({
+      ...doc,
+      dataUrl: this.fileData.get(doc.id) || doc.dataUrl
+    }));
+}
 }
