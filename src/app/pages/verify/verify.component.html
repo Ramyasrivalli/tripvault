@@ -1,0 +1,171 @@
+<section class="page">
+  <a
+    class="back-link"
+    [routerLink]="['/trips', tripId, 'documents']"
+  >
+    ← Back to itinerary
+  </a>
+
+  @if (doc) {
+    <div class="form-heading">
+      <div class="eyebrow">DOCUMENT REVIEW</div>
+
+      <h1>Review & verify</h1>
+
+      <p class="muted">
+        Check the PDF and add the booking details to your itinerary.
+      </p>
+    </div>
+
+    <div class="verify-grid">
+      <div class="preview-card">
+        <div class="preview-head">
+          <div>
+            <b>Document preview</b>
+            <small>{{ doc.fileName }}</small>
+          </div>
+
+          <span class="pdf-badge">PDF</span>
+        </div>
+
+@if (isPdf) {
+  <iframe
+    [src]="safeUrl"
+    title="PDF preview"
+    width="100%"
+    height="600"
+  ></iframe>
+} @else {
+  <img
+    [src]="doc.dataUrl"
+    [alt]="doc.fileName"
+  />
+}
+        <p class="preview-note">
+          Preview is displayed from the uploaded PDF.
+          Text extraction/OCR can be added as a future enhancement.
+        </p>
+      </div>
+
+      <form
+        class="form-card verify-form"
+        [formGroup]="form"
+        (ngSubmit)="save()"
+      >
+        <div class="form-section-title">
+          <span class="section-number">02</span>
+
+          <div>
+            <b>Booking information</b>
+            <small>
+              Enter details exactly as shown in your document.
+            </small>
+          </div>
+        </div>
+
+        <label>
+          Category <em>*</em>
+
+          <select formControlName="category">
+            <option>Flight</option>
+            <option>Hotel</option>
+            <option>Activity</option>
+            <option>Transport</option>
+            <option>Coupon</option>
+          </select>
+        </label>
+
+        <label>
+          Booking title <em>*</em>
+
+          <input
+            formControlName="title"
+            placeholder="e.g. Flight to Paris"
+          />
+        </label>
+
+        <label>
+          Confirmation code
+
+          <input
+            formControlName="confirmationCode"
+            placeholder="Enter booking reference"
+          />
+        </label>
+
+        <label>
+          Date & time
+
+          <input
+            type="datetime-local"
+            formControlName="dateTime"
+          />
+        </label>
+
+        <div class="field-grid">
+          <label>
+            Origin
+
+            <input
+              formControlName="origin"
+              placeholder="From"
+            />
+          </label>
+
+          <label>
+            Destination
+
+            <input
+              formControlName="destination"
+              placeholder="To"
+            />
+          </label>
+        </div>
+
+        <label>
+          Terminal / Gate
+
+          <input
+            formControlName="terminal"
+            placeholder="e.g. Terminal 2, Gate A12"
+          />
+        </label>
+
+        @if (error) {
+          <p class="error-text">{{ error }}</p>
+        }
+
+        <div class="form-footer">
+          <button
+  class="btn btn-outline"
+  type="button"
+  (click)="discard()"
+>
+  Discard
+</button>
+
+          <button
+            class="btn btn-primary"
+            type="submit"
+          >
+            Confirm & save <span>→</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <h3>Document not found</h3>
+
+      <a
+        [routerLink]="[
+          '/trips',
+          tripId,
+          'documents'
+        ]"
+      >
+        Return to itinerary
+      </a>
+    </div>
+  }
+</section>
